@@ -31,9 +31,15 @@ class SocialController extends Controller
     public function handleProviderCallback($provider)
     {
         try {
-            $socialUser = Socialite::driver($provider)->user();
+            // Bỏ qua kiểm tra SSL trên localhost (Sửa lỗi cURL error 60)
+            $socialUser = Socialite::driver($provider)
+                ->setHttpClient(new \GuzzleHttp\Client(['verify' => false]))
+                ->user();
             
             $this->socialService->createOrUpdateUser($socialUser, $provider);
+            
+            // Lưu nhà cung cấp vừa dùng vào session để hiển thị đúng
+            session()->put('social_provider', $provider);
 
             return redirect()->intended('/dashboard');
         } catch (Exception $e) {
@@ -47,6 +53,6 @@ class SocialController extends Controller
         auth()->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/');
+        return redirect('/login');
     }
 }

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Thông tin sinh viên</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -174,7 +175,19 @@
                     </div>
                     <div class="detail-item">
                         <span class="label">Provider</span>
-                        <span class="value">{{ $user->google_id ? 'Google' : ($user->facebook_id ? 'Facebook' : 'Local') }}</span>
+                        <span class="value">
+                            @if(session('social_provider'))
+                                {{ ucfirst(session('social_provider')) }}
+                            @elseif($user->google_id && $user->facebook_id)
+                                Google & Facebook
+                            @elseif($user->google_id)
+                                Google
+                            @elseif($user->facebook_id)
+                                Facebook
+                            @else
+                                Local
+                            @endif
+                        </span>
                     </div>
                 </div>
 
